@@ -1,0 +1,475 @@
+-- Demon Fall Auto Farm Script (Trinket & Sell ONLY - by TOR HUB)
+-- ** Auto Mob Farm and Auto Attack functions have been REMOVED **
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- ** ตัวแปรควบคุม (Constants) **
+local autoCollecting = false
+local autoSell = false
+local isSelling = false -- สถานะ Lock
+local collectRange = 9999
+local teleportDelay = 0.05 
+local sellInterval = 600 -- ขายทุก 10 นาที (600 วินาที)
+local lastSellTime = tick()
+local npcSellPosition = Vector3.new(2129.5, 138.5, 1131.5) -- ตำแหน่งพ่อค้า
+
+-- ** ตัวนับ **
+local collectedCount = 0
+local soldCount = 0
+
+-- UI Colors
+local PRIMARY_COLOR = Color3.fromRGB(138, 43, 226)
+local TOGGLE_OFF = Color3.fromRGB(50, 50, 55)
+local TEXT_COLOR_MAIN = Color3.fromRGB(255, 255, 255)
+
+-- ====================================================================================
+-- ** 1. UI CONSTRUCTION (Updated by TOR HUB) **
+-- ====================================================================================
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local TopBar = Instance.new("Frame")
+local TitleIcon = Instance.new("TextLabel")
+local Title = Instance.new("TextLabel")
+local SubTitle = Instance.new("TextLabel") -- <-- CHANGED
+local CloseButton = Instance.new("TextButton")
+local MinButton = Instance.new("TextButton")
+
+local Sidebar = Instance.new("Frame")
+local SidebarTitle = Instance.new("TextLabel")
+local FarmMoneyTab = Instance.new("TextButton")
+local FarmMoneyIcon = Instance.new("TextLabel")
+local SettingsTab = Instance.new("TextButton")
+local SettingsIcon = Instance.new("TextLabel")
+
+local ContentFrame = Instance.new("Frame")
+local ContentTitle = Instance.new("TextLabel")
+
+local TrinketToggle, TrinketLabel, TrinketDesc, TrinketButton, TrinketCircle
+local SellToggle, SellLabel, SellDesc, SellButton, SellCircle
+
+local StatsFrame = Instance.new("Frame")
+local Stat1 = Instance.new("TextLabel")
+local Stat2 = Instance.new("TextLabel")
+local Stat3 = Instance.new("TextLabel")
+
+local OpenButton = Instance.new("TextButton")
+
+-- ตั้งค่า ScreenGui
+ScreenGui.Name = "DemonFallModernUI"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame (Draggable)
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -300, 0.5, -225)
+MainFrame.Size = UDim2.new(0, 600, 0, 450)
+MainFrame.Active = true
+MainFrame.Draggable = true
+local MainCorner = Instance.new("UICorner"); MainCorner.CornerRadius = UDim.new(0, 12); MainCorner.Parent = MainFrame
+
+-- Top Bar
+TopBar.Name = "TopBar"
+TopBar.Parent = MainFrame
+TopBar.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+TopBar.BorderSizePixel = 0
+TopBar.Size = UDim2.new(1, 0, 0, 60)
+local TopCorner = Instance.new("UICorner"); TopCorner.CornerRadius = UDim.new(0, 12); TopCorner.Parent = TopBar
+
+-- Titles and Buttons
+TitleIcon.Name = "TitleIcon"; TitleIcon.Parent = TopBar; TitleIcon.BackgroundTransparency = 1; TitleIcon.Position = UDim2.new(0, 20, 0, 10); TitleIcon.Size = UDim2.new(0, 40, 0, 40); TitleIcon.Font = Enum.Font.GothamBold; TitleIcon.Text = "⚡"; TitleIcon.TextColor3 = PRIMARY_COLOR; TitleIcon.TextSize = 28 -- <-- CHANGED
+Title.Name = "Title"; Title.Parent = TopBar; Title.BackgroundTransparency = 1; Title.Position = UDim2.new(0, 70, 0, 12); Title.Size = UDim2.new(0, 300, 0, 20); Title.Font = Enum.Font.GothamBold; Title.Text = "Demon Fall Trinket Hub"; Title.TextColor3 = TEXT_COLOR_MAIN; Title.TextSize = 16; Title.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.Name = "SubTitle"; SubTitle.Parent = TopBar; SubTitle.BackgroundTransparency = 1; SubTitle.Position = UDim2.new(0, 70, 0, 32); SubTitle.Size = UDim2.new(0, 300, 0, 15); SubTitle.Font = Enum.Font.Gotham; SubTitle.Text = "by TOR HUB (Trinket Only)"; SubTitle.TextColor3 = Color3.fromRGB(120, 120, 130); SubTitle.TextSize = 11; SubTitle.TextXAlignment = Enum.TextXAlignment.Left -- <-- CHANGED
+CloseButton.Name = "CloseButton"; CloseButton.Parent = TopBar; CloseButton.BackgroundTransparency = 1; CloseButton.Position = UDim2.new(1, -50, 0, 15); CloseButton.Size = UDim2.new(0, 30, 0, 30); CloseButton.Font = Enum.Font.GothamBold; CloseButton.Text = "✕"; CloseButton.TextColor3 = Color3.fromRGB(200, 200, 200); CloseButton.TextSize = 18
+MinButton.Name = "MinButton"; MinButton.Parent = TopBar; MinButton.BackgroundTransparency = 1; MinButton.Position = UDim2.new(1, -90, 0, 15); MinButton.Size = UDim2.new(0, 30, 0, 30); MinButton.Font = Enum.Font.GothamBold; MinButton.Text = "─"; MinButton.TextColor3 = Color3.fromRGB(200, 200, 200); MinButton.TextSize = 18
+
+-- Sidebar
+Sidebar.Name = "Sidebar"; Sidebar.Parent = MainFrame; Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 25); Sidebar.BorderSizePixel = 0; Sidebar.Position = UDim2.new(0, 0, 0, 60); Sidebar.Size = UDim2.new(0, 180, 1, -60)
+local SideCorner = Instance.new("UICorner"); SideCorner.CornerRadius = UDim.new(0, 12); SideCorner.Parent = Sidebar
+SidebarTitle.Name = "SidebarTitle"; SidebarTitle.Parent = Sidebar; SidebarTitle.BackgroundTransparency = 1; SidebarTitle.Position = UDim2.new(0, 20, 0, 15); SidebarTitle.Size = UDim2.new(1, -40, 0, 20); SidebarTitle.Font = Enum.Font.GothamBold; SidebarTitle.Text = "💰 TP"; SidebarTitle.TextColor3 = PRIMARY_COLOR; SidebarTitle.TextSize = 13; SidebarTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Farm Money Tab
+FarmMoneyTab.Name = "FarmMoneyTab"; FarmMoneyTab.Parent = Sidebar; FarmMoneyTab.BackgroundColor3 = PRIMARY_COLOR; FarmMoneyTab.BorderSizePixel = 0; FarmMoneyTab.Position = UDim2.new(0, 10, 0, 50); FarmMoneyTab.Size = UDim2.new(1, -20, 0, 45); FarmMoneyTab.AutoButtonColor = false; FarmMoneyTab.Text = ""
+local FarmTabCorner = Instance.new("UICorner"); FarmTabCorner.CornerRadius = UDim.new(0, 8); FarmTabCorner.Parent = FarmMoneyTab
+FarmMoneyIcon.Name = "Icon"; FarmMoneyIcon.Parent = FarmMoneyTab; FarmMoneyIcon.BackgroundTransparency = 1; FarmMoneyIcon.Position = UDim2.new(0, 15, 0, 0); FarmMoneyIcon.Size = UDim2.new(0, 30, 1, 0); FarmMoneyIcon.Font = Enum.Font.GothamBold; FarmMoneyIcon.Text = "💰"; FarmMoneyIcon.TextColor3 = TEXT_COLOR_MAIN; FarmMoneyIcon.TextSize = 20
+local FarmTabLabel = Instance.new("TextLabel"); FarmTabLabel.Parent = FarmMoneyTab; FarmTabLabel.BackgroundTransparency = 1; FarmTabLabel.Position = UDim2.new(0, 50, 0, 0); FarmTabLabel.Size = UDim2.new(1, -50, 1, 0); FarmTabLabel.Font = Enum.Font.GothamBold; FarmTabLabel.Text = "Farm money"; FarmTabLabel.TextColor3 = TEXT_COLOR_MAIN; FarmTabLabel.TextSize = 13; FarmTabLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Settings Tab
+SettingsTab.Name = "SettingsTab"; SettingsTab.Parent = Sidebar; SettingsTab.BackgroundColor3 = Color3.fromRGB(30, 30, 35); SettingsTab.BorderSizePixel = 0; SettingsTab.Position = UDim2.new(0, 10, 0, 105); SettingsTab.Size = UDim2.new(1, -20, 0, 45); SettingsTab.AutoButtonColor = false; SettingsTab.Text = ""
+local SettingsCorner = Instance.new("UICorner"); SettingsCorner.CornerRadius = UDim.new(0, 8); SettingsCorner.Parent = SettingsTab
+SettingsIcon.Name = "Icon"; SettingsIcon.Parent = SettingsTab; SettingsIcon.BackgroundTransparency = 1; SettingsIcon.Position = UDim2.new(0, 15, 0, 0); SettingsIcon.Size = UDim2.new(0, 30, 1, 0); SettingsIcon.Font = Enum.Font.GothamBold; SettingsIcon.Text = "⚙️"; SettingsIcon.TextColor3 = Color3.fromRGB(150, 150, 150); SettingsIcon.TextSize = 20
+local SettingsLabel = Instance.new("TextLabel"); SettingsLabel.Parent = SettingsTab; SettingsLabel.BackgroundTransparency = 1; SettingsLabel.Position = UDim2.new(0, 50, 0, 0); SettingsLabel.Size = UDim2.new(1, -50, 1, 0); SettingsLabel.Font = Enum.Font.GothamBold; SettingsLabel.Text = "Settings"; SettingsLabel.TextColor3 = Color3.fromRGB(150, 150, 150); SettingsLabel.TextSize = 13; SettingsLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Content Frame
+ContentFrame.Name = "ContentFrame"; ContentFrame.Parent = MainFrame; ContentFrame.BackgroundTransparency = 1; ContentFrame.Position = UDim2.new(0, 190, 0, 70); ContentFrame.Size = UDim2.new(1, -200, 1, -80)
+ContentTitle.Name = "ContentTitle"; ContentTitle.Parent = ContentFrame; ContentTitle.BackgroundTransparency = 1; ContentTitle.Position = UDim2.new(0, 10, 0, 0); ContentTitle.Size = UDim2.new(1, -20, 0, 35); ContentTitle.Font = Enum.Font.GothamBold; ContentTitle.Text = "Farm money"; ContentTitle.TextColor3 = TEXT_COLOR_MAIN; ContentTitle.TextSize = 20; ContentTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- ฟังก์ชันสร้าง Toggle Switch (เหมือนเดิม)
+local function createToggle(name, position, labelText, descText)
+    local toggle = Instance.new("Frame")
+    toggle.Name = name; toggle.Parent = ContentFrame; toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 35); toggle.BorderSizePixel = 0; toggle.Position = position; toggle.Size = UDim2.new(1, -20, 0, 60)
+    local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 10); corner.Parent = toggle
+    
+    local label = Instance.new("TextLabel")
+    label.Name = "Label"; label.Parent = toggle; label.BackgroundTransparency = 1; label.Position = UDim2.new(0, 15, 0, 10); label.Size = UDim2.new(1, -100, 0, 20); label.Font = Enum.Font.GothamBold; label.Text = labelText; label.TextColor3 = TEXT_COLOR_MAIN; label.TextSize = 14; label.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local desc = Instance.new("TextLabel")
+    desc.Name = "Desc"; desc.Parent = toggle; desc.BackgroundTransparency = 1; desc.Position = UDim2.new(0, 15, 0, 32); desc.Size = UDim2.new(1, -100, 0, 18); desc.Font = Enum.Font.Gotham; desc.Text = descText; desc.TextColor3 = Color3.fromRGB(120, 120, 130); desc.TextSize = 11; desc.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local button = Instance.new("TextButton")
+    button.Name = "Button"; button.Parent = toggle; button.BackgroundColor3 = TOGGLE_OFF; button.BorderSizePixel = 0; button.Position = UDim2.new(1, -65, 0.5, -15); button.Size = UDim2.new(0, 50, 0, 30); button.AutoButtonColor = false; button.Text = ""
+    local btnCorner = Instance.new("UICorner"); btnCorner.CornerRadius = UDim.new(1, 0); btnCorner.Parent = button
+    
+    local circle = Instance.new("Frame")
+    circle.Name = "Circle"; circle.Parent = button; circle.BackgroundColor3 = Color3.fromRGB(200, 200, 200); circle.BorderSizePixel = 0; circle.Position = UDim2.new(0, 3, 0.5, -12); circle.Size = UDim2.new(0, 24, 0, 24)
+    local circleCorner = Instance.new("UICorner"); circleCorner.CornerRadius = UDim.new(1, 0); circleCorner.Parent = circle
+    
+    return toggle, label, desc, button, circle
+end
+
+-- สร้าง Toggles (Trinket & Sell Only)
+TrinketToggle, TrinketLabel, TrinketDesc, TrinketButton, TrinketCircle = 
+    createToggle("TrinketToggle", UDim2.new(0, 10, 0, 45), "Auto Collect Trinkets", "วาร์ปไปเก็บไอเทมที่ตกอัตโนมัติ")
+
+-- Removed: Auto Farm Mobs Toggle
+-- Removed: Auto Attack Toggle
+
+SellToggle, SellLabel, SellDesc, SellButton, SellCircle = 
+    createToggle("SellToggle", UDim2.new(0, 10, 0, 115), "Auto Sell (10 min)", "วาร์ปไปขายของอัตโนมัติทุก 10 นาที")
+
+-- Stats Frame
+StatsFrame.Name = "StatsFrame"; StatsFrame.Parent = ContentFrame; StatsFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35); StatsFrame.BorderSizePixel = 0; StatsFrame.Position = UDim2.new(0, 10, 1, -60); StatsFrame.Size = UDim2.new(1, -20, 0, 55)
+local StatsCorner = Instance.new("UICorner"); StatsCorner.CornerRadius = UDim.new(0, 10); StatsCorner.Parent = StatsFrame
+Stat1.Name = "Stat1"; Stat1.Parent = StatsFrame; Stat1.BackgroundTransparency = 1; Stat1.Position = UDim2.new(0, 15, 0, 8); Stat1.Size = UDim2.new(1, -30, 0, 15); Stat1.Font = Enum.Font.Gotham; Stat1.Text = "💰 Collected: 0 | 💸 Sold: 0"; Stat1.TextColor3 = Color3.fromRGB(255, 215, 0); Stat1.TextSize = 12; Stat1.TextXAlignment = Enum.TextXAlignment.Left
+Stat2.Name = "Stat2"; Stat2.Parent = StatsFrame; Stat2.BackgroundTransparency = 1; Stat2.Position = UDim2.new(0, 15, 0, 25); Stat2.Size = UDim2.new(1, -30, 0, 15); Stat2.Font = Enum.Font.GothamBold; Stat2.Text = "🟢 UI Loaded. Ready to start"; Stat2.TextColor3 = Color3.fromRGB(100, 255, 100); Stat2.TextSize = 11; Stat2.TextXAlignment = Enum.TextXAlignment.Left
+Stat3.Name = "Stat3"; Stat3.Parent = StatsFrame; Stat3.BackgroundTransparency = 1; Stat3.Position = UDim2.new(0, 15, 0, 42); Stat3.Size = UDim2.new(1, -30, 0, 15); Stat3.Font = Enum.Font.Gotham; Stat3.Text = "Time: " .. os.date("%H:%M:%S"); Stat3.TextColor3 = Color3.fromRGB(150, 150, 150); Stat3.TextSize = 10; Stat3.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Open Button
+OpenButton.Name = "OpenButton"; OpenButton.Parent = ScreenGui; OpenButton.BackgroundColor3 = PRIMARY_COLOR; OpenButton.Position = UDim2.new(0, 20, 0.5, -35); OpenButton.Size = UDim2.new(0, 70, 0, 70); OpenButton.Font = Enum.Font.GothamBold; OpenButton.Text = "⚡"; OpenButton.TextColor3 = TEXT_COLOR_MAIN; OpenButton.TextSize = 35; OpenButton.Visible = false
+local OpenCorner = Instance.new("UICorner"); OpenCorner.CornerRadius = UDim.new(1, 0); OpenCorner.Parent = OpenButton
+
+-- ====================================================================================
+-- ** 2. FUNCTIONAL LOGIC (Trinket Reworked) **
+-- ====================================================================================
+
+local function animateToggle(button, circle, isActive)
+    if not button or not circle then return end
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    
+    if isActive then
+        TweenService:Create(button, tweenInfo, {BackgroundColor3 = PRIMARY_COLOR}):Play()
+        TweenService:Create(circle, tweenInfo, {Position = UDim2.new(1, -27, 0.5, -12), BackgroundColor3 = TEXT_COLOR_MAIN}):Play()
+    else
+        TweenService:Create(button, tweenInfo, {BackgroundColor3 = TOGGLE_OFF}):Play()
+        TweenService:Create(circle, tweenInfo, {Position = UDim2.new(0, 3, 0.5, -12), BackgroundColor3 = Color3.fromRGB(200, 200, 200)}):Play()
+    end
+end
+
+local function safeTeleport(position)
+    local char = LocalPlayer.Character
+    if not char then return false end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    local human = char:FindFirstChild("Humanoid")
+    
+    local humanoidStates = {
+        Enum.HumanoidStateType.FallingDown, Enum.HumanoidStateType.Dead, 
+        Enum.HumanoidStateType.GettingUp, Enum.HumanoidStateType.Ragdoll
+    }
+    
+    if not root or not human or table.find(humanoidStates, human:GetState()) or human.Health <= 0 then 
+        return false 
+    end
+    
+    pcall(function()
+        root.CFrame = CFrame.new(position) * (root.CFrame - root.CFrame.p)
+        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+    end)
+    
+    wait(teleportDelay)
+    return true
+end
+
+local function pressE()
+    pcall(function()
+        local virtualInput = game:GetService("VirtualInputManager")
+        virtualInput:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+        wait(0.05)
+        virtualInput:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+    end)
+end
+
+-- ฟังก์ชันการสแกนและการเก็บ Trinkets
+local function findAllTrinkets()
+    if isSelling then return {} end
+    local trinkets = {}
+    local itemNames = {
+        "Ancient Coin", "Bronze Jar", "Copper Goblet", "Gold Crown", "Gold Goblet", 
+        "Gold Jar", "Golden Ring", "Green Jewel", "Red Jewel", "Rusty Goblet", 
+        "Silver Goblet", "Silver Jar", "Silver Ring", "Perfect Crystal"
+    }
+    
+    local charRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not charRoot then return {} end
+    
+    if Stat2 then Stat2.Text = "🔍 Scanning map..." end
+    
+    for _, container in pairs({Workspace, game:GetService("Debris")}) do
+        for _, v in pairs(container:GetDescendants()) do
+            local itemName = v.Name
+            
+            local isTrinket = false
+            for _, name in pairs(itemNames) do
+                if itemName:find(name) or (v.Parent and v.Parent.Name:find(name)) then
+                    isTrinket = true
+                    itemName = v.Parent and v.Parent.Name or itemName 
+                    break
+                end
+            end
+            
+            if isTrinket and (v:IsA("BasePart") or v:IsA("MeshPart")) and v.CanCollide == false and v.Transparency < 1 then
+                local part = v
+                local model = v.Parent or v
+                
+                local distance = (part.Position - charRoot.Position).Magnitude
+                if distance < collectRange then
+                    table.insert(trinkets, {part = part, model = model, name = itemName, position = part.Position, distance = distance})
+                end
+            end
+        end
+    end
+    
+    local uniqueTrinkets = {}
+    local seenParts = {}
+    for _, item in ipairs(trinkets) do
+        if not seenParts[item.part] then
+            seenParts[item.part] = true
+            table.insert(uniqueTrinkets, item)
+        end
+    end
+
+    table.sort(uniqueTrinkets, function(a, b) return a.distance < b.distance end)
+    
+    if Stat2 then Stat2.Text = "✅ Found " .. #uniqueTrinkets .. " trinkets!" end
+    
+    return uniqueTrinkets
+end
+
+local function collectAllTrinkets()
+    if isSelling then return end
+    local trinkets = findAllTrinkets()
+    
+    if #trinkets == 0 then
+        if Stat2 then Stat2.Text = "❌ No trinkets found" end
+        return
+    end
+    
+    if Stat2 then Stat2.Text = "🌍 Teleporting to " .. #trinkets .. " items..." end
+    
+    for i, trinketData in ipairs(trinkets) do
+        if not autoCollecting or isSelling then break end
+        
+        local trinket = trinketData.part
+        local model = trinketData.model
+        
+        if not trinket or not trinket.Parent then continue end 
+
+        if Stat2 then Stat2.Text = string.format("⚡ %d/%d - %s", i, #trinkets, trinketData.name) end
+        
+        if safeTeleport(trinketData.position + Vector3.new(0, 4, 0)) then
+            wait(0.1)
+            
+            for press = 1, 3 do 
+                if not autoCollecting or isSelling then break end
+                pressE()
+                wait(0.05)
+            end
+            
+            pcall(function()
+                for _, child in pairs(model:GetDescendants()) do
+                    if child:IsA("ProximityPrompt") then fireproximityprompt(child)
+                    elseif child:IsA("ClickDetector") then fireclickdetector(child) end
+                end
+            end)
+            
+            wait(0.1)
+            
+            collectedCount = collectedCount + 1
+        end
+    end
+    
+    if Stat2 then Stat2.Text = "✅ Collection complete! Waiting for next scan..." end
+end
+
+-- Auto Sell Logic (Reinforced)
+local function sellTrinkets()
+    if not autoSell or isSelling then return end
+    
+    isSelling = true
+    
+    if Stat2 then Stat2.Text = "🔴 Preparing for SELL..." end
+    wait(1)
+    
+    if Stat2 then Stat2.Text = "💰 Auto Sell: Going to Merchant..." end
+    if safeTeleport(npcSellPosition) then wait(1) end
+    
+    local merchant = nil
+    for _, v in pairs(Workspace:GetDescendants()) do
+        if v:IsA("Model") and v.Name:find("Merchant") then
+            local npcRoot = v:FindFirstChild("HumanoidRootPart")
+            if npcRoot then
+                merchant = v
+                break
+            end
+        end
+    end
+    
+    if merchant then
+        local merchantRoot = merchant:FindFirstChild("HumanoidRootPart")
+        if merchantRoot then
+            if safeTeleport(merchantRoot.Position + Vector3.new(0, 2, 5)) then
+                wait(0.5)
+                
+                local char = LocalPlayer.Character
+                if char and char:FindFirstChild("HumanoidRootPart") then
+                    char.HumanoidRootPart.CFrame = CFrame.new(char.HumanoidRootPart.Position, merchantRoot.Position)
+                end
+                wait(0.5)
+                
+                if Stat2 then Stat2.Text = "🖱️ Interacting with Merchant..." end
+                for i = 1, 5 do pressE() wait(0.1) end 
+                wait(1.0)
+                
+                local function clickDialogueButton(text)
+                    for _, gui in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+                        if (gui:IsA("TextButton") or gui:IsA("ImageButton")) and gui.Text:lower():find(text:lower()) then
+                            for i = 1, 5 do pcall(function() gui.Activated:Fire() end) wait(0.05) end
+                            return true
+                        end
+                    end
+                    return false
+                end
+                
+                if clickDialogueButton("sell all my trinkets") then
+                    wait(1.0)
+                    for _, btnText in pairs({"sell all", "confirm trade", "trade", "sell trinkets"}) do
+                        if clickDialogueButton(btnText) then
+                            if Stat2 then Stat2.Text = "💰 Selling all trinkets..." end
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    wait(2.0)
+    
+    soldCount = soldCount + 1
+    lastSellTime = tick()
+    if Stat1 then Stat1.Text = string.format("💰 Collected: %d | 💸 Sold: %d times", collectedCount, soldCount) end
+    if Stat2 then Stat2.Text = "✅ Sold complete! Resuming collection..." end
+    
+    pcall(function()
+        for _, gui in pairs(LocalPlayer.PlayerGui:GetChildren()) do
+            if gui:IsA("ScreenGui") and (gui.Name:find("Shop") or gui.Name:find("Merchant") or gui.Name:find("Dialog")) then
+                gui.Enabled = false
+            end
+        end
+    end)
+    
+    isSelling = false
+end
+
+-- ====================================================================================
+-- ** 3. EVENT HANDLERS & MAIN LOOPS **
+-- ====================================================================================
+
+-- Event Handlers
+TrinketButton.MouseButton1Click:Connect(function()
+    autoCollecting = not autoCollecting
+    animateToggle(TrinketButton, TrinketCircle, autoCollecting)
+end)
+
+SellButton.MouseButton1Click:Connect(function()
+    autoSell = not autoSell
+    animateToggle(SellButton, SellCircle, autoSell)
+end)
+
+CloseButton.MouseButton1Click:Connect(function()
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    local tween = TweenService:Create(MainFrame, tweenInfo, {Size = UDim2.new(0, 0, 0, 0)})
+    tween:Play()
+    tween.Completed:Connect(function()
+        MainFrame.Visible = false
+        OpenButton.Visible = true
+    end)
+end)
+
+MinButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenButton.Visible = true
+end)
+
+OpenButton.MouseButton1Click:Connect(function()
+    OpenButton.Visible = false
+    MainFrame.Visible = true
+    MainFrame.Size = UDim2.new(0, 0, 0, 0)
+    
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    local tween = TweenService:Create(MainFrame, tweenInfo, {Size = UDim2.new(0, 600, 0, 450)})
+    tween:Play()
+end)
+
+-- Main Loop 1: UI Update & General Info
+spawn(function()
+    while wait(0.5) do
+        Stat1.Text = string.format("💰 Collected: %d | 💸 Sold: %d times", collectedCount, soldCount)
+        Stat3.Text = "Time: " .. os.date("%H:%M:%S")
+        
+        if not autoCollecting and not autoSell then
+             Stat2.Text = "🟢 Ready to start"
+        end
+    end
+end)
+
+-- Main Loop 2: Auto Collect Trinkets (รันทุก 3 วินาที)
+spawn(function()
+    while wait(3) do 
+        if autoCollecting and not isSelling then
+            pcall(collectAllTrinkets)
+        end
+    end
+end)
+
+-- Main Loop 3: Auto Sell Timer (รันทุก 1 วินาที)
+spawn(function()
+    while wait(1) do
+        if autoSell and not isSelling then
+            local timeSinceLastSell = tick() - lastSellTime
+            local timeLeft = math.max(0, sellInterval - timeSinceLastSell)
+            
+            if timeLeft <= 0 then
+                pcall(sellTrinkets)
+            else
+                local minutes = math.floor(timeLeft / 60)
+                local seconds = math.floor(timeLeft % 60)
+                Stat2.Text = string.format("💰 Auto Sell: Next in %d min %d sec", minutes, seconds)
+            end
+        end
+    end
+end)
+
+-- Initialize Toggle States
+animateToggle(TrinketButton, TrinketCircle, autoCollecting)
+animateToggle(SellButton, SellCircle, autoSell)
+
+print("DemonFallTrinketHub Loaded Successfully by TOR HUB (Mob Farm Disabled)")
