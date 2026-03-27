@@ -1,0 +1,525 @@
+local Rs = game:GetService("ReplicatedStorage")
+local Chest = Rs:WaitForChild("Chest")
+local Remotes = Chest:WaitForChild("Remotes")
+local Functions = Remotes:WaitForChild("Functions")
+local RemoteGetQ = Functions:WaitForChild("Quest") -- "take", NameQ
+local CancleQ = Functions:WaitForChild("EtcFunction") -- "CancelQuest", {}
+local RemoteM1 = Functions:WaitForChild("SkillAction") -- "FS_None_M1"
+
+
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local Char = Player.Character or Player.CharacterAdded:Wait()    
+local Hum = Char:WaitForChild("Humanoid", 5)
+local Hrp = Char:WaitForChild("HumanoidRootPart", 5)
+
+-- local args = {
+-- 	"take",
+-- 	"Kill 5 Clown Pirates"
+-- }
+-- game:GetService("ReplicatedStorage"):WaitForChild("Chest"):WaitForChild("Remotes"):WaitForChild("Functions"):WaitForChild("Quest"):InvokeServer(unpack(args))
+
+
+function CheckQ()
+    local Players = game:GetService("Players")
+    local Player = Players.LocalPlayer
+    local PlayerStats = Player:FindFirstChild("PlayerStats")
+    local PlayerLvl = PlayerStats:FindFirstChild("lvl").Value
+    if PlayerLvl < 10 then
+        Mon = "Soldier [Lv. 1]"
+        NameQ = "Kill 4 Soldiers"
+        -- CfQ = CFrame.new(-2075.37646484375, 49.23678207397461, -4558.7841796875)
+        CfM = CFrame.new(-1892.185791015625, 49.868587493896484, -4583.41162109375)
+	elseif PlayerLvl < 20 then
+		Mon = "Clown Pirate [Lv. 10]"
+		NameQ = "Kill 5 Clown Pirates"
+		CfM = CFrame.new(-1812.693359375, 49.868587493896484, -4430.2890625)
+	elseif PlayerLvl < 30 then
+		Mon = "Smoky [Lv. 20]"
+		NameQ = "Kill 1 Smoky"
+		CfM = CFrame.new(-2128.2978515625, 49.49892807006836, -4788.12451171875)
+	elseif PlayerLvl < 50 then
+		Mon = "Tashi [Lv. 30]"
+		NameQ = "Kill 1 Tashi"
+		CfM = CFrame.new(-2339.189453125, 49.86858367919922, -4540.625)
+	elseif PlayerLvl < 75 then
+		Mon = "Clown Swordman [Lv. 50]"
+		NameQ = "Kill 6 Clown Swordman"
+		CfM = CFrame.new(-807.5093383789062, 43.55973434448242, -3455.56201171875)
+	elseif PlayerLvl < 100 then
+		Mon = "The Clown [Lv. 75]"
+		NameQ = "Kill 1 The Clown"
+		CfM = CFrame.new(-470.2702331542969, 65.90092468261719, -3529.440185546875)
+	elseif PlayerLvl < 120 then
+		Mon = "Commander [Lv. 100]"
+		NameQ = "Kill 4 Commander"
+		CfM = CFrame.new(-2240.649169921875, 49.060096740722656, -2613.305908203125)
+	elseif PlayerLvl < 145 then
+		Mon = "Captain [Lv. 120]"
+		NameQ = "Kill 1 Captain"
+		CfM = CFrame.new(-2181.053955078125, 49.030006408691406, -2415.01123046875)
+	elseif PlayerLvl < 180 then
+		Mon = "The Barbaric [Lv. 145]"
+		NameQ = "Kill 1 The Barbaric"
+		CfM = CFrame.new(-2372.53759765625, 102.75761413574219, -2506.671630859375)
+	elseif PlayerLvl < 200 then
+		Mon = "Fighter Fishman [Lv. 180]"
+		NameQ = "Kill 4 Fighter Fishmans"
+		CfM = CFrame.new(-758.3023071289062, 22.945253372192383, -1421.75927734375)
+	elseif PlayerLvl < 230 then
+		Mon = "Karate Fishman [Lv. 200]"
+		NameQ = "Kill 1 Karate Fishman"
+		CfM = CFrame.new(-885.0645751953125, 22.944618225097656, -1466.1553955078125)
+	elseif PlayerLvl < 250 then
+		Mon = "Shark Man [Lv. 230]"
+		NameQ = "Kill 1 Shark Man"
+		CfM = CFrame.new(-660.5499877929688, 24.776273727416992, -1534.4891357421875)
+	elseif PlayerLvl < 300 then
+		Mon = "Trainer Chef [Lv. 250]"
+		NameQ = "Kill 4 Trainer Chef"
+		CfM = CFrame.new(-4194.6875, 15.150911331176758, -3245.109619140625)
+	elseif PlayerLvl < 350 then
+		Mon = "Dark Leg [Lv. 300]"
+		NameQ = "Kill 1 Dark Leg"
+		CfM = CFrame.new(-4260.09521484375, 17.882884979248047, -2873.357177734375)
+	elseif PlayerLvl < 400 then
+		Mon = "Dory [Lv. 350]"
+		NameQ = "Kill 1 Dory"
+		CfM = CFrame.new(-4317.1005859375, 15.168578147888184, -2651.343994140625) 
+	elseif PlayerLvl < 450 then
+		Mon = "Snow Soldier [Lv. 400]"
+		NameQ = "Kill 5 Snow Soldier"
+		CfM = CFrame.new(-5404.859375, 28.804349899291992, -1220.6470947265625)
+	elseif PlayerLvl < 500 then
+		Mon = "King Snow [Lv. 450]"
+		NameQ = "Kill 1 King Snow"
+		CfM = CFrame.new(-5403.16845703125, 28.8316650390625, -1485.2996826171875)
+	elseif PlayerLvl < 525 then
+		Mon = "Little Dear [Lv. 500]"
+		NameQ = "Kill 1 Little Dear"
+		CfM = CFrame.new(-5330.38818359375, 22.449935913085938, -1075.300537109375)
+	elseif PlayerLvl < 575 then  --550
+		Mon = "Candle Man [Lv. 525]"
+		NameQ = "Kill 1 Candle Man"
+		CfM = CFrame.new(-2904.29345703125, 92.00914001464844, -481.136962890625)
+	elseif PlayerLvl < 625 then
+		Mon = "Sand Bandit [Lv. 575]"
+		NameQ = "Kill 4 Sand Bandit"
+		CfM = CFrame.new(-2892.49365234375, 41.50825881958008, -703.6878051757812)
+	elseif PlayerLvl < 675 then
+		Mon = "Bomb Man [Lv. 625]"
+		NameQ = "Kill 1 Bomb Man"
+		CfM = CFrame.new(-3052.763427734375, 92.32376861572266, -634.302734375)
+	elseif PlayerLvl < 725 then
+		Mon = "Desert Marauder [Lv. 675]"
+		NameQ = "Kill 4 Desert Marauder"
+		CfM = CFrame.new(-2723.882080078125, 41.51578140258789, -556.775634765625)
+	elseif PlayerLvl < 800 then
+		Mon = "King of Sand [Lv. 725]"
+		NameQ = "Kill 1 King of Sand"
+		CfM = CFrame.new(-3091.36669921875, 97.15895080566406, -475.711181640625)
+	elseif PlayerLvl < 850 then
+		Mon = "Sky Soldier [Lv. 800]"
+		NameQ = "Kill 4 Sky Soldier"
+		CfM = CFrame.new(-4257.41015625, 383.8528137207031, 1376.1468505859375)
+	elseif PlayerLvl < 900 then
+		Mon = "Ball Man [Lv. 850]"
+	 	NameQ = "Kill 1 Ball Man"
+	 	CfM = CFrame.new(-4856.0859375, 441.6242370605469, 1295.7779541015625)
+	elseif PlayerLvl < 950 then
+		Mon = "Cloud Warrior [Lv. 900]"
+		NameQ = "Kill 4 Cloud Warrior"
+		CfM = CFrame.new(-4502.72705078125, 383.8528747558594, 1311.5623779296875)
+	elseif PlayerLvl < 1000 then
+		Mon = "Rumble Man [Lv. 950]"
+		NameQ = "Kill 1 Rumble Man"
+		CfM = CFrame.new(-4807.3193359375, 441.62451171875, 1241.0079345703125)
+	elseif PlayerLvl < 1050 then
+		Mon = "Elite Soldier [Lv. 1000]"
+		NameQ = "Kill 4 Elite Soldiers"
+		CfM = CFrame.new(1673.056396484375, 18.078758239746094, 910.6804809570312)
+	elseif PlayerLvl < 1100 then
+		Mon = "High-class Soldier [Lv. 1050]"
+		NameQ = "Kill 4 High-class Soldier"
+		CfM = CFrame.new(1471.4454345703125, 18.07875633239746, 777.6235961914062)
+	elseif PlayerLvl < 1150 then
+		Mon = "Leader [Lv. 1100]"
+		NameQ = "Kill 1 Leader"
+		CfM = CFrame.new(1688.137451171875, 18.078819274902344, 683.7818603515625)
+	elseif PlayerLvl < 1200 then
+		Mon = "Pasta [Lv. 1150]"
+		NameQ = "Kill 1 Pasta"
+		CfM = CFrame.new(1866.775146484375, 43.963802337646484, 915.9182739257812)
+	elseif PlayerLvl < 1250 then
+		Mon = "Naval personnel [Lv. 1200]"
+		NameQ = "Kill 4 Naval personnel"
+		CfM = CFrame.new(-1414.3740234375, 21.151094436645508, 2249.17822265625)
+	elseif PlayerLvl < 1300 then
+		Mon = "Wolf [Lv. 1250]"
+		NameQ = "Kill 1 Wolf"
+		CfM = CFrame.new(-1422.96923828125, 21.151094436645508, 2046.0517578125)
+	elseif PlayerLvl < 1350 then
+		Mon = "Giraffe [Lv. 1300]"
+		NameQ = "Kill 1 Giraffe"
+		CfM = CFrame.new(-1098.6763916015625, 21.151094436645508, 2114.454345703125)
+	elseif PlayerLvl < 1400 then
+		Mon = "Nautical soldier [Lv. 1350]"
+		NameQ = "Kill 4 Nautical soldier"
+		CfM = CFrame.new(-1061.499755859375, 21.151094436645508, 2218.0654296875)
+	elseif PlayerLvl < 1450 then
+		Mon = "Naval soldier [Lv. 1400]"
+		NameQ = "Kill 4 Naval soldier"
+		CfM = CFrame.new(-1337.317138671875, 7.859653949737549, 2462.907958984375)
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	--- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	-- elseif PlayerLvl <  then
+	-- 		Mon = ""
+	-- 		NameQ = ""
+	-- 		CfM =
+	
+
+    end
+end
+
+
+UPstats = function(tool)
+	local PlayerGUI = Player:WaitForChild("PlayerGui")
+	local MainGUI = PlayerGUI:WaitForChild("MainGui")
+	local StarterGUI = MainGUI:WaitForChild("StarterFrame"):WaitForChild("StatsFrame")
+	local Remote_Upstats = StarterGUI:WaitForChild("RemoteEvent") -- FireServer "ชื่อstats ที่ต้องการรับ" ,จำนวน Points เช่น"Melee", 1
+	local PlayerStats = Player:FindFirstChild("PlayerStats")
+	local Points = PlayerStats.Points.Value
+	if Points > 0 then
+		Remote_Upstats:FireServer(tool, Points)
+	else
+		return 
+	end
+end
+
+local function TP(pos)
+	game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = pos
+end
+
+
+EquipedWeapon = function(toolName)
+	local Char = Player.Character or Player.CharacterAdded:Wait()
+    local human = Char:FindFirstChildOfClass("Humanoid")
+    local toolInBackpack = Player.Backpack:FindFirstChild(toolName)
+    local currentTool = Char:FindFirstChildOfClass("Tool")
+    if not currentTool or (currentTool and currentTool.Name ~= toolName) then
+        if toolInBackpack and human then
+            human:EquipTool(toolInBackpack)
+        end
+    end
+end
+
+
+GetTargetMonster = function()
+    CheckQ()
+    local monstersFolder = workspace:FindFirstChild("Monster")
+    if not monstersFolder then
+        return nil
+    end	
+    local bestMonster = nil
+    local highestHP = -math.huge
+    for _, folderName in ipairs({"Boss", "Mon"}) do
+        local folder = monstersFolder:FindFirstChild(folderName)
+        if folder then
+            for _, mob in ipairs(folder:GetChildren()) do
+                if mob.Name == Mon then
+                    local hum = mob:FindFirstChildOfClass("Humanoid")
+                    local hrp = mob:FindFirstChild("HumanoidRootPart")
+                    if hum and hrp then
+                        local hp = hum.Health
+                        if hp > highestHP then
+                            highestHP = hp
+                            bestMonster = hrp
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if bestMonster then	
+        return bestMonster.CFrame
+    end
+    return nil
+end
+
+GetQ = function()
+	CheckQ()
+    local CurrentQuest = Player.CurrentQuest.Value
+    if CurrentQuest == "" then
+        RemoteGetQ:InvokeServer("take", NameQ)
+	elseif CurrentQuest ~= NameQ then
+		CancleQ:InvokeServer("CancelQuest", {})
+		task.wait(0.1)
+		RemoteGetQ:InvokeServer("take", NameQ)
+    end
+end
+
+ _G.AutoFarm_lvl = true
+task.spawn(function()
+	while task.wait() do
+		if _G.AutoFarm_lvl then
+			pcall(function()
+				GetQ()
+				local target = GetTargetMonster()
+				UPstats("Melee")
+				if target == nil then
+					TP(CfM * CFrame.new(0,15,0))
+				else
+					TP(target * CFrame.new(0,8,0) * CFrame.Angles(math.rad(-90), 0, 0))
+				end
+			end)
+		end
+	end
+end)
+
+
+task.spawn(function()
+		while task.wait(1.5) do
+			if _G.AutoFarm_lvl then
+				pcall(function()
+					if Player.Character.Services.Haki.Value ~= 1 then
+						game:GetService("ReplicatedStorage").Chest.Remotes.Events.Armament:FireServer()
+					end
+				end)
+			end
+		end
+	end)
+
+task.spawn(function()
+	while task.wait(0.5) do
+		if  _G.AutoFarm_lvl then
+			pcall(function()
+				local target = GetTargetMonster()
+				if target then
+					RemoteM1:InvokeServer("FS_None_M1")
+				end
+			end)
+		end
+	end
+end)
+
+local ModuleSkillMelee = require(game:GetService("Players").LocalPlayer.PlayerScripts.Services.ClientSkillHandler.FightingStyleSkills.None_Client)
+local ModuleSkillSw = require(game:GetService("Players").LocalPlayer.PlayerScripts.Services.ClientSkillHandler.SwordSkills["Tashi Blade_Client"])
+
+task.spawn(function()
+	while task.wait(5) do
+		if  _G.AutoFarm_lvl then
+			pcall(function()
+			local target = GetTargetMonster()
+				if target then
+					ModuleSkillMelee.Z()
+					-- ModuleSkillSw.Z()
+					task.wait(0.5)
+					ModuleSkillMelee.C()
+					task.wait(0.5)
+					ModuleSkillMelee.X()
+					task.wait(0.5)
+					ModuleSkillMelee.V()
+				end
+			end)
+		end
+	end
+end)
+
+
+
+
+-- wait(0.5)local ba=Instance.new("ScreenGui")
+-- local ca=Instance.new("TextLabel")local da=Instance.new("Frame")
+-- local _b=Instance.new("TextLabel")local ab=Instance.new("TextLabel")ba.Parent=game.CoreGui
+-- ba.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;ca.Parent=ba;ca.Active=true
+-- ca.BackgroundColor3=Color3.new(0.176471,0.176471,0.176471)ca.Draggable=true
+-- ca.Position=UDim2.new(0.698610067,0,0.098096624,0)ca.Size=UDim2.new(0,370,0,52)
+-- ca.Font=Enum.Font.SourceSansSemibold;ca.Text="Anti Afk"ca.TextColor3=Color3.new(0,1,1)
+-- ca.TextSize=22;da.Parent=ca
+-- da.BackgroundColor3=Color3.new(0.196078,0.196078,0.196078)da.Position=UDim2.new(0,0,1.0192306,0)
+-- da.Size=UDim2.new(0,370,0,107)_b.Parent=da
+-- _b.BackgroundColor3=Color3.new(0.176471,0.176471,0.176471)_b.Position=UDim2.new(0,0,0.800455689,0)
+-- _b.Size=UDim2.new(0,370,0,21)_b.Font=Enum.Font.Arial;_b.Text="Made by luca#5432"
+-- _b.TextColor3=Color3.new(0,1,1)_b.TextSize=20;ab.Parent=da
+-- ab.BackgroundColor3=Color3.new(0.176471,0.176471,0.176471)ab.Position=UDim2.new(0,0,0.158377,0)
+-- ab.Size=UDim2.new(0,370,0,44)ab.Font=Enum.Font.ArialBold;ab.Text="Status: Active"
+-- ab.TextColor3=Color3.new(0,1,1)ab.TextSize=20;local bb=game:service'VirtualUser'
+-- game:service'Players'.LocalPlayer.Idled:connect(function()
+-- bb:CaptureController()bb:ClickButton2(Vector2.new())
+-- ab.Text="Roblox tried kicking you buy I didnt let them!"wait(2)ab.Text="Status : Active"end)
+
+
+
+
+
