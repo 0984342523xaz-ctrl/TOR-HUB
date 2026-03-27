@@ -1,0 +1,68 @@
+local library = loadstring(game.HttpGet(game, "https://raw.githubusercontent.com/bloodball/-back-ups-for-libs/main/0x"))()
+local w1 = library:Window("Rank Up GOD MODE")
+
+--// Settings
+getgenv().autoFarm = false
+getgenv().autoPrestige = false
+
+--// Remote Locations
+local events = game:GetService("ReplicatedStorage"):WaitForChild("Events")
+local clickRemote = events:WaitForChild("ClickMoney")
+local prestigeRemote = events:WaitForChild("Prestige")
+
+w1:Label("Fast Leveling Services")
+
+-- 1. ระบบปั๊มเงิน (ส่งคำสั่งรัว x3 Thread)
+w1:Toggle("Auto Click (Money + XP)", "autoFarm", false,
+    function(toggled)
+        getgenv().autoFarm = toggled
+        if toggled then
+            for i = 1, 3 do
+                task.spawn(function()
+                    while getgenv().autoFarm do
+                        pcall(function()
+                            -- ยิงชุดละ 100 ครั้งเพื่อให้หลอดวิ่งรัวๆ
+                            for _ = 1, 100 do
+                                clickRemote:FireServer()
+                            end
+                        end)
+                        task.wait()
+                    end
+                end)
+            end
+        end
+    end
+)
+
+-- 2. ระบบ Auto Prestige (กดเลื่อนขั้นทันทีเมื่อทำได้)
+w1:Toggle("Auto Prestige (Rank Up)", "autoPrestige", false,
+    function(toggled)
+        getgenv().autoPrestige = toggled
+        if toggled then
+            task.spawn(function()
+                while getgenv().autoPrestige do
+                    pcall(function()
+                        -- ยิง Remote Prestige ตามที่คุณส่งมา
+                        prestigeRemote:FireServer()
+                    end)
+                    task.wait(1) -- เช็คทุกๆ 1 วินาที
+                end
+            end)
+        end
+    end
+)
+
+w1:Label("Optimization")
+w1:Button("Low Graphics (Anti-Lag)", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("Part") or v:IsA("MeshPart") then
+            v.Material = "SmoothPlastic"
+            v.CastShadow = false
+        end
+    end
+end)
+
+w1:Label("Misc")
+w1:Button("Rejoin Server", function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
+end)
